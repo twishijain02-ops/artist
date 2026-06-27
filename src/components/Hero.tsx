@@ -88,7 +88,7 @@ export function Hero() {
       {/* Content */}
       <div className="relative z-10 flex flex-col justify-end h-full max-w-[1400px] mx-auto px-6 lg:px-12 pb-20 md:pb-32">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 md:gap-16 pt-32">
-          <h1 className="text-[48px] font-normal leading-[1.1] max-w-4xl uppercase tracking-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-normal leading-[1.1] max-w-4xl uppercase tracking-tight">
             In 12 years we have<br />
             taught over 7000<br />
             people to dance. Try it!
