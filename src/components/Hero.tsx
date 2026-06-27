@@ -1,4 +1,4 @@
-import { Menu, ChevronDown } from 'lucide-react';
+import { Menu, ChevronDown, X } from 'lucide-react';
 import { useState } from 'react';
 import { SlotPickerModal } from './SlotPickerModal';
 
@@ -48,8 +48,9 @@ export function Hero() {
                 <Menu size={28} />
               </button>
               
+              {/* Desktop Menu */}
               {isMenuOpen && (
-                <div className="absolute top-full right-0 mt-7 w-48 bg-white/10 backdrop-blur-md rounded-2xl shadow-lg border border-white/20 overflow-hidden py-2 z-50 flex flex-col">
+                <div className="hidden md:flex absolute top-full right-0 mt-7 w-48 bg-white/10 backdrop-blur-md rounded-2xl shadow-lg border border-white/20 overflow-hidden py-2 z-50 flex-col">
                   <a href="#" className="px-5 py-2.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">About Us</a>
                   <a href="#" className="px-5 py-2.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Dance Styles</a>
                   <a href="#" className="px-5 py-2.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Instructors</a>
@@ -109,6 +110,39 @@ export function Hero() {
       </div>
 
       <SlotPickerModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+      {/* Mobile Menu Overlay */}
+      {isMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-[100] flex justify-end">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMenuOpen(false)}></div>
+          <div className="relative w-64 h-full bg-white text-black p-6 flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+            <div className="flex justify-between items-center mb-8">
+              <span className="font-bold text-lg">Menu</span>
+              <button onClick={() => setIsMenuOpen(false)} className="text-gray-500 hover:text-black transition-colors">
+                <X size={24} />
+              </button>
+            </div>
+            <div className="flex flex-col gap-4">
+              <a href="#" className="text-base font-medium hover:text-brand-red transition-colors">About Us</a>
+              <a href="#" className="text-base font-medium hover:text-brand-red transition-colors">Dance Styles</a>
+              <a href="#" className="text-base font-medium hover:text-brand-red transition-colors">Instructors</a>
+              <a href="#" className="text-base font-medium hover:text-brand-red transition-colors">Schedule</a>
+              <a href="#" className="text-base font-medium hover:text-brand-red transition-colors">Pricing</a>
+              
+              <hr className="my-4 border-gray-200" />
+              
+              <a href="#" className="flex items-center gap-3 text-base font-medium hover:text-brand-red transition-colors">
+                <WhatsAppIcon />
+                WhatsApp
+              </a>
+              <a href="#" className="flex items-center gap-3 text-base font-medium hover:text-brand-red transition-colors">
+                <GoogleMapsIcon />
+                View on Map
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -14,8 +14,6 @@ export function SlotPickerModal({ isOpen, onClose }: SlotPickerModalProps) {
   const [minute, setMinute] = useState('00');
   const [ampm, setAmpm] = useState('PM');
 
-  if (!isOpen) return null;
-
   const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
   const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
   const periods = ['AM', 'PM'];
@@ -24,6 +22,36 @@ export function SlotPickerModal({ isOpen, onClose }: SlotPickerModalProps) {
   const firstDayOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).getDay();
   
   const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  const hourRef = useRef<HTMLDivElement>(null);
+  const minuteRef = useRef<HTMLDivElement>(null);
+  const ampmRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        const isMd = window.innerWidth >= 768;
+        const itemHeight = isMd ? 56 : 48;
+        
+        if (hourRef.current) hourRef.current.scrollTop = hours.indexOf(hour) * itemHeight;
+        if (minuteRef.current) minuteRef.current.scrollTop = minutes.indexOf(minute) * itemHeight;
+        if (ampmRef.current) ampmRef.current.scrollTop = periods.indexOf(ampm) * itemHeight;
+      }, 50);
+    }
+  }, [isOpen]);
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>, type: 'hour' | 'minute' | 'ampm') => {
+    const container = e.currentTarget;
+    const isMd = window.innerWidth >= 768;
+    const itemHeight = isMd ? 56 : 48;
+    const scrollTop = container.scrollTop;
+    
+    const index = Math.round(scrollTop / itemHeight);
+    
+    if (type === 'hour' && hours[index]) setHour(hours[index]);
+    if (type === 'minute' && minutes[index]) setMinute(minutes[index]);
+    if (type === 'ampm' && periods[index]) setAmpm(periods[index]);
+  };
 
   const handleDateClick = (day: number) => {
     const clickedDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
@@ -46,6 +74,8 @@ export function SlotPickerModal({ isOpen, onClose }: SlotPickerModalProps) {
     return selectedDates.some(selected => selected.toDateString() === d);
   };
 
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose}></div>
@@ -67,50 +97,86 @@ export function SlotPickerModal({ isOpen, onClose }: SlotPickerModalProps) {
             <div className="absolute top-1/2 -translate-y-1/2 w-full h-12 md:h-14 bg-white/10 rounded-2xl pointer-events-none border border-white/5"></div>
             
             {/* Hours */}
-            <div className="h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide px-2 w-16" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-              <div className="h-[80px] md:h-[100px]"></div>
+            <div 
+              ref={hourRef}
+              onScroll={(e) => handleScroll(e, 'hour')}
+              className="h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide px-2 w-16" 
+              style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+            >
+              <div className="h-[72px] md:h-[100px]"></div>
               {hours.map(h => (
                 <div 
                   key={h} 
-                  onClick={() => setHour(h)}
+                  onClick={() => {
+                    setHour(h);
+                    const isMd = window.innerWidth >= 768;
+                    const itemHeight = isMd ? 56 : 48;
+                    if (hourRef.current) {
+                      hourRef.current.scrollTo({ top: hours.indexOf(h) * itemHeight, behavior: 'smooth' });
+                    }
+                  }}
                   className={`h-12 md:h-14 flex items-center justify-center snap-center text-2xl md:text-3xl font-mono cursor-pointer transition-colors ${hour === h ? 'text-white font-bold' : 'text-gray-500 hover:text-gray-300'}`}
                 >
                   {h}
                 </div>
               ))}
-              <div className="h-[80px] md:h-[100px]"></div>
+              <div className="h-[72px] md:h-[100px]"></div>
             </div>
 
             <div className="text-2xl md:text-3xl text-gray-500 font-mono pb-2">:</div>
 
             {/* Minutes */}
-            <div className="h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide px-2 w-16" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-              <div className="h-[80px] md:h-[100px]"></div>
+            <div 
+              ref={minuteRef}
+              onScroll={(e) => handleScroll(e, 'minute')}
+              className="h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide px-2 w-16" 
+              style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+            >
+              <div className="h-[72px] md:h-[100px]"></div>
               {minutes.map(m => (
                 <div 
                   key={m} 
-                  onClick={() => setMinute(m)}
+                  onClick={() => {
+                    setMinute(m);
+                    const isMd = window.innerWidth >= 768;
+                    const itemHeight = isMd ? 56 : 48;
+                    if (minuteRef.current) {
+                      minuteRef.current.scrollTo({ top: minutes.indexOf(m) * itemHeight, behavior: 'smooth' });
+                    }
+                  }}
                   className={`h-12 md:h-14 flex items-center justify-center snap-center text-2xl md:text-3xl font-mono cursor-pointer transition-colors ${minute === m ? 'text-white font-bold' : 'text-gray-500 hover:text-gray-300'}`}
                 >
                   {m}
                 </div>
               ))}
-              <div className="h-[80px] md:h-[100px]"></div>
+              <div className="h-[72px] md:h-[100px]"></div>
             </div>
 
             {/* AM/PM */}
-            <div className="h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide px-2 w-16 ml-2" style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-              <div className="h-[80px] md:h-[100px]"></div>
+            <div 
+              ref={ampmRef}
+              onScroll={(e) => handleScroll(e, 'ampm')}
+              className="h-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide px-2 w-16 ml-2" 
+              style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
+            >
+              <div className="h-[72px] md:h-[100px]"></div>
               {periods.map(p => (
                 <div 
                   key={p} 
-                  onClick={() => setAmpm(p)}
+                  onClick={() => {
+                    setAmpm(p);
+                    const isMd = window.innerWidth >= 768;
+                    const itemHeight = isMd ? 56 : 48;
+                    if (ampmRef.current) {
+                      ampmRef.current.scrollTo({ top: periods.indexOf(p) * itemHeight, behavior: 'smooth' });
+                    }
+                  }}
                   className={`h-12 md:h-14 flex items-center justify-center snap-center text-lg md:text-xl font-bold cursor-pointer transition-colors ${ampm === p ? 'text-brand-red' : 'text-gray-500 hover:text-gray-300'}`}
                 >
                   {p}
                 </div>
               ))}
-              <div className="h-[80px] md:h-[100px]"></div>
+              <div className="h-[72px] md:h-[100px]"></div>
             </div>
           </div>
           
